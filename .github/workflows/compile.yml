@@ -21,7 +21,7 @@ concurrency:
 env:
   # Bump deliberately, so a red build always means this repo changed and never
   # that ESPHome upstream did.
-  ESPHOME_VERSION: "2026.7.4"
+  ESPHOME_VERSION: "2026.10.0"
 
 jobs:
   compile:
