@@ -1,11 +1,7 @@
 import esphome.codegen as cg
 import esphome.config_validation as cv
 from esphome.const import CONF_ID, ENTITY_CATEGORY_DIAGNOSTIC
-from esphome.components.esp32 import (
-    add_idf_component,
-    add_idf_sdkconfig_option,
-    idf_version,
-)
+from esphome.components.esp32 import add_idf_component, add_idf_sdkconfig_option
 from esphome.components import sensor, text_sensor
 
 # ESPHome 2026.9.0 added esp_http_server to the ESP-IDF components that are
@@ -15,6 +11,12 @@ try:
     from esphome.components.esp32 import include_builtin_idf_component
 except ImportError:
     include_builtin_idf_component = None
+
+# idf_version only exists from ESPHome 2026.4.0 on; older versions default to ESP-IDF 5.
+try:
+    from esphome.components.esp32 import idf_version
+except ImportError:
+    idf_version = None
 
 DEPENDENCIES = ["network"]
 AUTO_LOAD = ["sensor", "text_sensor"]
@@ -124,7 +126,7 @@ async def to_code(config):
 
     # USB host on ESP32-S3
     # ESP-IDF 6.0 moved the USB host stack out of the IDF into a managed component.
-    if idf_version() >= cv.Version(6, 0, 0):
+    if idf_version is not None and idf_version() >= cv.Version(6, 0, 0):
         add_idf_component(name="espressif/usb", ref="1.6.1")
     add_idf_sdkconfig_option("CONFIG_USB_OTG_SUPPORTED", True)
     add_idf_sdkconfig_option("CONFIG_USB_HOST_CONTROL_TRANSFER_MAX_SIZE", 1024)
