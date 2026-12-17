@@ -128,6 +128,9 @@ async def to_code(config):
     # ESP-IDF 6.0 moved the USB host stack out of the IDF into a managed component.
     if idf_version is not None and idf_version() >= cv.Version(6, 0, 0):
         add_idf_component(name="espressif/usb", ref="1.6.1")
+        # IDF 6 default is 30 ms: devices behind a hub that aren't ready after the
+        # first port reset fail enumeration for good. 100 ms matches ESPHome's usb_host.
+        add_idf_sdkconfig_option("CONFIG_USB_HOST_EXT_PORT_RESET_RECOVERY_DELAY_MS", 100)
     add_idf_sdkconfig_option("CONFIG_USB_OTG_SUPPORTED", True)
     add_idf_sdkconfig_option("CONFIG_USB_HOST_CONTROL_TRANSFER_MAX_SIZE", 1024)
 

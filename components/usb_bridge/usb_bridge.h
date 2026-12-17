@@ -22,6 +22,7 @@
 #include "esp_system.h"
 #include "esp_ota_ops.h"
 
+#include <algorithm>
 #include <atomic>
 #include <cstring>
 #include <vector>
@@ -331,7 +332,9 @@ class UsbBridgeComponent : public Component {
     if (!cold_boot_retry_done_ && millis() > 10000) {
       cold_boot_retry_done_ = true;
       xSemaphoreTake(discovery_mutex_, portMAX_DELAY);
-      size_t dev_count = discovered_.size();
+      // A hub alone doesn't count: its downstream devices may have failed enumeration.
+      size_t dev_count = std::count_if(discovered_.begin(), discovered_.end(),
+                                       [](const DiscoveredDevice &d) { return !d.is_hub; });
       xSemaphoreGive(discovery_mutex_);
       if (dev_count == 0) {
         BRIDGE_LOGW("No USB devices after 10s — cold boot retry: reinstalling USB host...");
